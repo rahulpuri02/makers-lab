@@ -7,6 +7,7 @@ export const getStoryblokApi = storyblokInit({
   accessToken,
   use: [apiPlugin],
   components: storyblokComponents,
+  bridge: true,
   apiOptions: {
     region: process.env.NEXT_PUBLIC_STORYBLOK_REGION ?? "eu",
   },

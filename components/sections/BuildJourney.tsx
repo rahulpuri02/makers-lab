@@ -7,49 +7,76 @@ import {
   useMotionValueEvent,
 } from "framer-motion";
 import { useRef, useState } from "react";
+import { storyblokEditable, type SbBlokData } from "@storyblok/react/rsc";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EASE, scrollRevealProps } from "@/lib/motion";
 
-const stages = [
+type VisualKey = "sketch" | "cad" | "schematic" | "fab" | "ship";
+
+type StageBlok = SbBlokData & {
+  key: string;
+  name: string;
+  week: string;
+  copy: string;
+  visual: VisualKey | string;
+};
+
+export type BuildJourneyBlok = SbBlokData & {
+  headline?: string;
+  subtext?: string;
+  stages?: StageBlok[];
+};
+
+const fallbackStages: StageBlok[] = [
   {
+    _uid: "fb-1",
+    component: "journey_stage",
     key: "idea",
     name: "IDEA",
     week: "Week 1 · Concept & Requirements",
     copy: "Define what it does, who it's for, what constraints you have. Write a one-page spec before touching any tool.",
-    visual: "sketch" as const,
+    visual: "sketch",
   },
   {
+    _uid: "fb-2",
+    component: "journey_stage",
     key: "design",
     name: "DESIGN",
     week: "Week 2 · Engineering Design & CAD",
     copy: "Model every component in 3D before cutting a single piece. Simulate stress, fit, and clearance.",
-    visual: "cad" as const,
+    visual: "cad",
   },
   {
+    _uid: "fb-3",
+    component: "journey_stage",
     key: "electronics",
     name: "ELECTRONICS",
     week: "Week 3 · Circuits & Firmware",
     copy: "Design your schematic, lay out your PCB, write your firmware. Wire it. Debug it. Make it reliable.",
-    visual: "schematic" as const,
+    visual: "schematic",
   },
   {
+    _uid: "fb-4",
+    component: "journey_stage",
     key: "fabrication",
     name: "FABRICATION",
     week: "Week 4 · Make It Physical",
     copy: "3D print enclosures. CNC machine brackets. Hand-finish surfaces. Real tolerances. Real assembly.",
-    visual: "fab" as const,
+    visual: "fab",
   },
   {
+    _uid: "fb-5",
+    component: "journey_stage",
     key: "ship",
     name: "SHIP",
     week: "Week 5 · Present & Document",
     copy: "Demo to the cohort. Document everything. This goes in your portfolio. It's yours to keep.",
-    visual: "ship" as const,
+    visual: "ship",
   },
 ];
 
-function StageVisual({ kind }: { kind: (typeof stages)[number]["visual"] }) {
+function StageVisual({ kind }: { kind: VisualKey | string }) {
   if (kind === "sketch") {
     return (
       <svg viewBox="0 0 320 220" className="h-full w-full text-accent-cyan/80" aria-hidden>
@@ -122,19 +149,33 @@ function StageVisual({ kind }: { kind: (typeof stages)[number]["visual"] }) {
   );
 }
 
-function BuildJourneyMobile({ reduced }: { reduced: boolean | null }) {
+interface RenderProps {
+  reduced: boolean | null;
+  headline: string;
+  subtext: string;
+  stages: StageBlok[];
+  rootProps: Record<string, string | undefined>;
+  blokPresent: boolean;
+}
+
+function BuildJourneyMobile({
+  reduced,
+  headline,
+  subtext,
+  stages,
+  rootProps,
+  blokPresent,
+}: RenderProps) {
   return (
     <section
       id="journey"
       className="scroll-mt-20 py-14 px-4 md:scroll-mt-24 md:py-20 md:px-6"
       aria-labelledby="journey-title"
+      {...rootProps}
     >
       <div className="mx-auto max-w-6xl">
         <motion.div {...scrollRevealProps(reduced)}>
-          <SectionHeader
-            headline="From napkin sketch to working product"
-            subtext="Every project follows the same arc. Every time, it gets faster."
-          />
+          <SectionHeader headline={headline} subtext={subtext} />
         </motion.div>
         <h2 id="journey-title" className="sr-only">
           Build journey
@@ -142,12 +183,13 @@ function BuildJourneyMobile({ reduced }: { reduced: boolean | null }) {
         <div className="flex flex-col gap-8">
           {stages.map((s, i) => (
             <motion.article
-              key={s.key}
+              key={s._uid}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ delay: reduced ? 0 : 0.05 * i, duration: 0.5, ease: EASE }}
               className="rounded-2xl border border-[var(--border)] bg-bg-surface p-6"
+              {...(blokPresent ? storyblokEditable(s) : {})}
             >
               <p className="font-mono text-xs text-text-muted">{s.week}</p>
               <h3 className="mt-2 font-display text-xl font-bold text-text-primary">
@@ -167,11 +209,13 @@ function BuildJourneyMobile({ reduced }: { reduced: boolean | null }) {
   );
 }
 
-/**
- * Scroll-scrubbed stages: `useScroll` must live here so the target ref exists
- * whenever this subtree mounts (Framer only re-subscribes when the hook’s component mounts).
- */
-function BuildJourneyDesktop({ reduced }: { reduced: boolean | null }) {
+function BuildJourneyDesktop({
+  reduced,
+  headline,
+  subtext,
+  stages,
+  rootProps,
+}: RenderProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -195,13 +239,11 @@ function BuildJourneyDesktop({ reduced }: { reduced: boolean | null }) {
       id="journey"
       className="scroll-mt-20 py-14 md:scroll-mt-24 md:py-20"
       aria-labelledby="journey-title-desktop"
+      {...rootProps}
     >
       <div className="mx-auto mb-10 max-w-6xl px-4 md:mb-14 md:px-6">
         <motion.div {...scrollRevealProps(reduced)}>
-          <SectionHeader
-            headline="From napkin sketch to working product"
-            subtext="Every project follows the same arc. Every time, it gets faster."
-          />
+          <SectionHeader headline={headline} subtext={subtext} />
         </motion.div>
         <h2 id="journey-title-desktop" className="sr-only">
           Build journey stages
@@ -233,7 +275,7 @@ function BuildJourneyDesktop({ reduced }: { reduced: boolean | null }) {
               <div className="relative w-full rounded-2xl border border-[var(--border)] bg-bg-surface/90 p-8 backdrop-blur-md">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={stages[active].key}
+                    key={stages[active]._uid}
                     initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
@@ -256,12 +298,30 @@ function BuildJourneyDesktop({ reduced }: { reduced: boolean | null }) {
   );
 }
 
-export function BuildJourney() {
+export function BuildJourney({ blok }: { blok?: BuildJourneyBlok }) {
   const reduced = useReducedMotion();
   const isMobile = useMediaQuery("(max-width: 768px)");
 
+  const headline =
+    blok?.headline ?? "From napkin sketch to working product";
+  const subtext =
+    blok?.subtext ??
+    "Every project follows the same arc. Every time, it gets faster.";
+  const stages = blok?.stages?.length ? blok.stages : fallbackStages;
+  const rootProps = blok ? storyblokEditable(blok) : {};
+  const blokPresent = !!blok;
+
+  const props: RenderProps = {
+    reduced,
+    headline,
+    subtext,
+    stages,
+    rootProps,
+    blokPresent,
+  };
+
   if (isMobile) {
-    return <BuildJourneyMobile reduced={reduced} />;
+    return <BuildJourneyMobile {...props} />;
   }
-  return <BuildJourneyDesktop reduced={reduced} />;
+  return <BuildJourneyDesktop {...props} />;
 }

@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
+import { storyblokEditable, type SbBlokData } from "@storyblok/react/rsc";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useApplyModal } from "@/components/providers/ApplyModalContext";
@@ -17,11 +18,45 @@ const HeroObject = dynamic(() => import("@/components/three/HeroObject"), {
   ),
 });
 
-export function HeroSection() {
+export type HeroBlok = SbBlokData & {
+  badge?: string;
+  headline_line_1?: string;
+  headline_line_2?: string;
+  description?: string;
+  primary_cta_label?: string;
+  secondary_cta_label?: string;
+  footnote?: string;
+};
+
+const fallback = {
+  badge: "Now Enrolling · April 2026 Cohort",
+  headline_line_1: "Ship real products.",
+  headline_line_2: "Not just assignments.",
+  description:
+    "Maker Lab is a 40-class hands-on engineering program where students design, build, and present 10 real working products — from smart sensors to AI-powered robotic arms.",
+  primary_cta_label: "Apply for Next Cohort →",
+  secondary_cta_label: "See Student Projects",
+  footnote:
+    "★★★★★ Trusted by 200+ students · 94% completion rate · 10 shipped projects guaranteed",
+};
+
+export function HeroSection({ blok }: { blok?: HeroBlok }) {
   const reduced = useReducedMotion();
   const { theme } = useTheme();
   const { openApplyModal } = useApplyModal();
   const isLight = theme === "light";
+
+  const data = {
+    badge: blok?.badge ?? fallback.badge,
+    headline_line_1: blok?.headline_line_1 ?? fallback.headline_line_1,
+    headline_line_2: blok?.headline_line_2 ?? fallback.headline_line_2,
+    description: blok?.description ?? fallback.description,
+    primary_cta_label: blok?.primary_cta_label ?? fallback.primary_cta_label,
+    secondary_cta_label:
+      blok?.secondary_cta_label ?? fallback.secondary_cta_label,
+    footnote: blok?.footnote ?? fallback.footnote,
+  };
+  const editable = blok ? storyblokEditable(blok) : {};
 
   const fade = (delay: number) =>
     reduced
@@ -36,6 +71,7 @@ export function HeroSection() {
     <section
       id="top"
       className="relative isolate flex min-h-[min(100dvh,920px)] items-center overflow-hidden pt-20 pb-12 md:min-h-0 md:py-24 lg:min-h-screen lg:py-0"
+      {...editable}
     >
       <div
         className={`pointer-events-none absolute inset-0 -z-10 ${
@@ -58,11 +94,7 @@ export function HeroSection() {
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 md:gap-10 md:px-6 lg:grid-cols-[55%_45%] lg:gap-8">
         <div>
           <motion.div {...fade(0)}>
-            <Badge
-              label="Now Enrolling · April 2026 Cohort"
-              variant="pill"
-              className="mb-4"
-            />
+            <Badge label={data.badge} variant="pill" className="mb-4" />
           </motion.div>
 
           <motion.h1
@@ -70,17 +102,17 @@ export function HeroSection() {
             style={{ fontSize: "clamp(2.2rem, 5vw, 4.5rem)", lineHeight: 1.05 }}
             {...fade(0.1)}
           >
-            <span className="block">Ship real products.</span>
-            <span className="block text-gradient-hero">Not just assignments.</span>
+            <span className="block">{data.headline_line_1}</span>
+            <span className="block text-gradient-hero">
+              {data.headline_line_2}
+            </span>
           </motion.h1>
 
           <motion.p
             className="mt-5 max-w-[480px] text-[1.05rem] leading-[1.65] text-text-secondary md:text-[1.1rem] md:leading-[1.7]"
             {...fade(0.25)}
           >
-            Maker Lab is a 40-class hands-on engineering program where students
-            design, build, and present 10 real working products — from smart
-            sensors to AI-powered robotic arms.
+            {data.description}
           </motion.p>
 
           <motion.div
@@ -88,7 +120,7 @@ export function HeroSection() {
             {...fade(0.4)}
           >
             <Button variant="primary" onClick={openApplyModal}>
-              Apply for Next Cohort →
+              {data.primary_cta_label}
             </Button>
             <Button
               variant="ghost"
@@ -98,7 +130,7 @@ export function HeroSection() {
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              See Student Projects
+              {data.secondary_cta_label}
             </Button>
           </motion.div>
 
@@ -106,8 +138,7 @@ export function HeroSection() {
             className="mt-6 font-mono text-[0.8rem] text-text-muted md:mt-7 md:text-[0.85rem]"
             {...fade(0.55)}
           >
-            ★★★★★ Trusted by 200+ students · 94% completion rate · 10 shipped
-            projects guaranteed
+            {data.footnote}
           </motion.p>
         </div>
 
