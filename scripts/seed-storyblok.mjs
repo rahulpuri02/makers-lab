@@ -61,6 +61,22 @@ async function api(method, path, body) {
   return res.json();
 }
 
+// Static placeholder blocks — sections rendered from hardcoded data in code.
+// Their fields will be filled in as each section gets migrated to Storyblok.
+const staticSection = (name, displayName) => ({
+  name,
+  display_name: displayName,
+  is_nestable: true,
+  schema: {
+    _note: {
+      type: "textarea",
+      pos: 0,
+      description:
+        "This section currently renders hardcoded content from code. Migrate fields here when ready.",
+    },
+  },
+});
+
 const components = [
   {
     name: "page",
@@ -71,6 +87,15 @@ const components = [
       body: { type: "bloks", pos: 0 },
     },
   },
+  staticSection("hero", "Hero"),
+  staticSection("stats_bar", "Stats Bar"),
+  staticSection("how_it_works", "How It Works"),
+  staticSection("build_journey", "Build Journey"),
+  staticSection("project_showcase", "Project Showcase"),
+  staticSection("three_d_viewer", "3D Viewer"),
+  staticSection("learning_stack", "Learning Stack"),
+  staticSection("outcomes", "Outcomes"),
+  staticSection("cta", "CTA"),
   {
     name: "differentiation",
     display_name: "Differentiation Section",
@@ -145,6 +170,8 @@ async function upsertComponents() {
 const homeContent = {
   component: "page",
   body: [
+    { component: "hero" },
+    { component: "stats_bar" },
     {
       component: "differentiation",
       headline: "This isn't another coding course.",
@@ -181,6 +208,13 @@ const homeContent = {
         },
       ],
     },
+    { component: "how_it_works" },
+    { component: "build_journey" },
+    { component: "project_showcase" },
+    { component: "three_d_viewer" },
+    { component: "learning_stack" },
+    { component: "outcomes" },
+    { component: "cta" },
     {
       component: "faq",
       headline: "Common questions",
