@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light theme — default (:root). Dark only when data-theme="dark". */
+:root {
+  --bg-base: #fafafa;
+  --bg-surface: #f4f4f5;
+  --bg-elevated: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --text-primary: #0a0a0b;
+  --text-secondary: #52525b;
+  --text-muted: #a1a1aa;
+  --accent-blue: #2563eb;
+  --accent-cyan: #0891b2;
+  --accent-purple: #7c3aed;
+  --accent-warm: #d97706;
+  --glow-blue: rgba(37, 99, 235, 0.12);
+  --glow-cyan: rgba(8, 145, 178, 0.1);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --studio-surface: #dce3eb;
+  --font-display: var(--font-display-light);
+  --font-body: var(--font-body-light);
+  --font-mono: var(--font-mono-light);
+}
+
+[data-theme="dark"] {
+  --bg-base: #0a0a0b;
+  --bg-surface: #151518;
+  --bg-elevated: #1c1c21;
+  --border: rgba(255, 255, 255, 0.06);
+  --text-primary: #f8f8f8;
+  --text-secondary: #9ca3af;
+  --text-muted: #4b5563;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #22d3ee;
+  --accent-purple: #8b5cf6;
+  --accent-warm: #d97706;
+  --glow-blue: rgba(59, 130, 246, 0.15);
+  --glow-cyan: rgba(34, 211, 238, 0.12);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --studio-surface: #3d4f5f;
+  --font-display: var(--font-display-dark);
+  --font-body: var(--font-body-dark);
+  --font-mono: var(--font-mono-dark);
+}
+
+/* Explicit light (same as :root) — useful if html ever omits data-theme */
+[data-theme="light"] {
+  --bg-base: #fafafa;
+  --bg-surface: #f4f4f5;
+  --bg-elevated: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --text-primary: #0a0a0b;
+  --text-secondary: #52525b;
+  --text-muted: #a1a1aa;
+  --accent-blue: #2563eb;
+  --accent-cyan: #0891b2;
+  --accent-purple: #7c3aed;
+  --accent-warm: #d97706;
+  --glow-blue: rgba(37, 99, 235, 0.12);
+  --glow-cyan: rgba(8, 145, 178, 0.1);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --studio-surface: #dce3eb;
+  --font-display: var(--font-display-light);
+  --font-body: var(--font-body-light);
+  --font-mono: var(--font-mono-light);
+}
+
+/* Apply dialog: match hero studio grey in light theme only */
+.apply-modal-panel {
+  background: var(--bg-elevated);
+}
+[data-theme="light"] .apply-modal-panel {
+  background: var(--studio-surface);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg-base text-text-primary font-body antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-blue) 35%, transparent);
+    color: var(--text-primary);
+  }
+}
+
+.noise-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+.noise-overlay-strong::before {
+  opacity: 0.04;
+}
+
+.hero-grid-dark {
+  background-size: 40px 40px;
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
+.hero-lines-light {
+  background-image: radial-gradient(
+      ellipse 120% 80% at 50% -20%,
+      rgba(37, 99, 235, 0.08) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      rgba(37, 99, 235, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(37, 99, 235, 0.04) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+}
+
+.text-gradient-hero {
+  background: linear-gradient(
+    135deg,
+    var(--accent-blue),
+    var(--accent-cyan)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-stat {
+  background: linear-gradient(
+    135deg,
+    var(--accent-blue),
+    var(--accent-cyan)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.focus-ring:focus-visible {
+  @apply outline-none ring-2 ring-accent-blue ring-offset-2;
+  ring-offset-color: var(--bg-base);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.15);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* 3D viewer: capture drag on mobile */
+.canvas-interactive {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
